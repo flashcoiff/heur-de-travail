@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flash Coiff">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Flash Coiff — Heures</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0a;
+  --bg2:#141414;
+  --bg3:#1e1e1e;
+  --bg4:#282828;
+  --line:#333;
+  --line2:#444;
+  --fg:#f0f0f0;
+  --fg2:#a0a0a0;
+  --fg3:#606060;
+  --white:#ffffff;
+  --accent:#e8e8e8;
+  --green:#7fff7f;
+  --red:#ff7f7f;
+  --r:12px;
+  --r2:8px;
+}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'DM Mono',monospace;overflow:hidden}
+#app{height:100vh;display:flex;flex-direction:column;max-width:430px;margin:0 auto}
+
+/* Header */
+.header{padding:env(safe-area-inset-top,20px) 20px 0;padding-top:max(env(safe-area-inset-top),52px);padding-bottom:0;flex-shrink:0}
+.header-inner{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;letter-spacing:-.5px;color:var(--white)}
+.logo span{font-style:italic;color:var(--fg2)}
+.header-date{font-size:11px;color:var(--fg3);letter-spacing:.5px;text-transform:uppercase}
+
+/* Nav */
+.nav{display:flex;padding:0 20px;border-bottom:1px solid var(--line);flex-shrink:0}
+.nav-btn{flex:1;padding:14px 0 12px;background:none;border:none;color:var(--fg3);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.nav-btn.active{color:var(--white);border-bottom-color:var(--white)}
+
+/* Scroll content */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px;padding-bottom:env(safe-area-inset-bottom,20px)}
+.content::-webkit-scrollbar{display:none}
+
+/* Cards row */
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px}
+.stat-card{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2);padding:12px 10px}
+.stat-label{font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--fg3);margin-bottom:6px}
+.stat-value{font-size:17px;font-weight:500;color:var(--white);line-height:1}
+.stat-sub{font-size:9px;color:var(--fg3);margin-top:4px}
+.stat-card.big{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.stat-card.big .stat-value{font-size:28px;font-family:'DM Serif Display',serif}
+
+/* Section label */
+.sec-label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--fg3);margin-bottom:10px;margin-top:20px}
+.sec-label:first-child{margin-top:0}
+
+/* Form */
+.date-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2);padding:10px 14px}
+.date-row label{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--fg3);flex-shrink:0}
+.date-row input[type=date]{flex:1;background:none;border:none;color:var(--fg);font-family:'DM Mono',monospace;font-size:13px;text-align:right;outline:none;-webkit-appearance:none;color-scheme:dark}
+
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.field{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;transition:border-color .15s}
+.field:focus-within{border-color:var(--line2)}
+.field label{display:block;font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--fg3);margin-bottom:5px}
+.field input,.field textarea{width:100%;background:none;border:none;color:var(--fg);font-family:'DM Mono',monospace;font-size:14px;outline:none;-webkit-appearance:none;color-scheme:dark}
+.field textarea{resize:none;height:52px;line-height:1.5}
+.field.full{margin-bottom:8px}
+
+.btn-primary{width:100%;padding:15px;background:var(--white);color:var(--bg);border:none;border-radius:var(--r2);font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:4px;transition:opacity .15s;-webkit-appearance:none}
+.btn-primary:active{opacity:.75}
+
+/* Entry list */
+.entry-item{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.entry-left{flex:1;min-width:0}
+.entry-time{font-size:13px;color:var(--white);margin-bottom:3px}
+.entry-task{font-size:11px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-dur{font-size:12px;color:var(--fg2);flex-shrink:0}
+.entry-del{background:none;border:1px solid var(--line);border-radius:6px;color:var(--fg3);font-size:12px;padding:4px 8px;cursor:pointer;flex-shrink:0;transition:all .15s}
+.entry-del:active{background:var(--bg4);color:var(--red)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--fg3);font-size:12px;letter-spacing:.5px}
+
+/* Week blocks */
+.week-block{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.week-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.week-head-left .week-range{font-size:12px;color:var(--white);font-weight:500}
+.week-head-left .week-total{font-size:10px;color:var(--fg3);margin-top:3px}
+.week-net{font-size:14px;color:var(--green);font-weight:500}
+.week-chevron{font-size:12px;color:var(--fg3);transition:transform .2s;flex-shrink:0}
+.week-body{display:none;border-top:1px solid var(--line);padding:0 16px}
+.week-body.open{display:block}
+.day-row-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.day-row-item:last-child{border-bottom:none}
+.day-name-col{font-size:12px;color:var(--fg2)}
+.day-hrs-col{font-size:11px;color:var(--fg3)}
+.day-money-col{font-size:12px;color:var(--white);font-weight:500}
+.week-sum{display:flex;justify-content:space-between;padding:12px 0;font-size:12px;font-weight:500}
+.month-header{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--fg3);padding:16px 0 8px}
+
+/* Pay section */
+.pay-period-pick{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.pay-period-pick label{font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--fg3)}
+.pay-period-pick input{flex:1;background:none;border:none;color:var(--fg);font-family:'DM Mono',monospace;font-size:13px;text-align:right;outline:none;color-scheme:dark}
+.pay-box{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.pay-box-title{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--fg3);margin-bottom:12px}
+.pay-line{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
+.pay-line:last-of-type{border-bottom:none}
+.pay-line-label{color:var(--fg2)}
+.pay-line-val{color:var(--fg)}
+.pay-line.ded .pay-line-val{color:var(--red)}
+.pay-total-line{display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;font-size:16px;font-weight:500;border-top:1px solid var(--line2);margin-top:4px}
+.pay-total-line .pay-total-net{color:var(--green);font-family:'DM Serif Display',serif;font-size:22px}
+.taux-field{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2);padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.taux-field label{font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--fg3)}
+.taux-field input{width:60px;background:none;border:none;color:var(--white);font-family:'DM Mono',monospace;font-size:16px;font-weight:500;outline:none;text-align:center}
+.taux-unit{font-size:11px;color:var(--fg3)}
+.note{font-size:10px;color:var(--fg3);line-height:1.6;padding:8px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-inner">
+      <div class="logo">Flash<span>Coiff</span></div>
+      <div class="header-date" id="hdr-date">—</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('saisie')">Saisie</button>
+    <button class="nav-btn" onclick="switchTab('semaines')">Semaines</button>
+    <button class="nav-btn" onclick="switchTab('paie')">Paie</button>
+  </div>
+
+  <!-- SAISIE -->
+  <div id="tab-saisie" class="content">
+    <div class="cards">
+      <div class="stat-card big">
+        <div>
+          <div class="stat-label">Aujourd'hui</div>
+          <div class="stat-value" id="s-today-h">0h00</div>
+        </div>
+        <div style="text-align:right">
+          <div class="stat-label">Brut</div>
+          <div class="stat-value" id="s-today-brut" style="font-size:20px">0,00 $</div>
+        </div>
+      </div>
+      <div class="stat-card" style="grid-column:1/3">
+        <div class="stat-label">Net estimé</div>
+        <div class="stat-value" id="s-today-net" style="color:var(--green)">0,00 $</div>
+        <div class="stat-sub">~28 % retenues</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Entrées</div>
+        <div class="stat-value" id="s-today-count">0</div>
+        <div class="stat-sub">aujourd'hui</div>
+      </div>
+    </div>
+
+    <div class="sec-label">Ajouter une entrée</div>
+    <div class="date-row">
+      <label>Date</label>
+      <input type="date" id="f-date">
+    </div>
+    <div class="time-row">
+      <div class="field">
+        <label>Début</label>
+        <input type="time" id="f-start">
+      </div>
+      <div class="field">
+        <label>Fin</label>
+        <input type="time" id="f-end">
+      </div>
+    </div>
+    <div class="field full">
+      <label>Tâche</label>
+      <textarea id="f-task" placeholder="Coupes, colorations, accueil…"></textarea>
+    </div>
+    <button class="btn-primary" onclick="addEntry()">+ Ajouter</button>
+
+    <div class="sec-label" style="display:flex;justify-content:space-between;align-items:center">
+      <span>Entrées du jour</span>
+      <span id="s-day-label" style="color:var(--fg3);font-size:9px;letter-spacing:.5px"></span>
+    </div>
+    <div id="entry-list"></div>
+  </div>
+
+  <!-- SEMAINES -->
+  <div id="tab-semaines" class="content" style="display:none">
+    <div class="taux-field">
+      <label>Taux</label>
+      <input type="number" id="w-taux" value="29" step="0.5" oninput="renderAll()">
+      <span class="taux-unit">$/heure</span>
+    </div>
+    <div id="weeks-list"></div>
+  </div>
+
+  <!-- PAIE -->
+  <div id="tab-paie" class="content" style="display:none">
+    <div class="taux-field">
+      <label>Taux</label>
+      <input type="number" id="p-taux" value="29" step="0.5" oninput="syncTaux('p');renderPaie()">
+      <span class="taux-unit">$/heure</span>
+    </div>
+    <div class="pay-period-pick">
+      <label>Début période (jeudi)</label>
+      <input type="date" id="p-start" oninput="renderPaie()">
+    </div>
+    <div id="paie-content"></div>
+  </div>
+</div>
+
+<script>
+let entries = JSON.parse(localStorage.getItem('fc_entries')||'[]');
+const save=()=>localStorage.setItem('fc_entries',JSON.stringify(entries));
+
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const minStr=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');
+const durH=m=>m/60;
+const money=v=>v.toFixed(2).replace('.',',')+' $';
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=d=>{const[y,mo,da]=d.split('-');return da+'/'+mo+'/'+y};
+const dayNames=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const monthNames=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+function getTaux(src){
+  src=src||'w';
+  const el=document.getElementById(src+'-taux');
+  return parseFloat(el&&el.value)||29;
+}
+function syncTaux(src){
+  const v=document.getElementById(src+'-taux').value;
+  ['w','p'].forEach(id=>{if(id!==src)document.getElementById(id+'-taux').value=v});
+}
+
+// Init dates
+document.getElementById('f-date').value=today();
+const initThursday=()=>{
+  const d=new Date();const day=d.getDay();
+  const diff=(day<4?day+3:day-4);
+  const th=new Date(d);th.setDate(d.getDate()-diff);
+  return th.toISOString().slice(0,10);
+};
+document.getElementById('p-start').value=initThursday();
+
+// Header date
+const hd=new Date();
+document.getElementById('hdr-date').textContent=dayNames[hd.getDay()]+' '+hd.getDate()+' '+monthNames[hd.getMonth()];
+
+function addEntry(){
+  const d=document.getElementById('f-date').value;
+  const s=document.getElementById('f-start').value;
+  const e=document.getElementById('f-end').value;
+  const t=document.getElementById('f-task').value.trim();
+  if(!d||!s||!e){alert('Remplis la date, heure début et heure fin.');return}
+  if(toMin(e)<=toMin(s)){alert('Heure de fin doit être après heure de début.');return}
+  entries.push({id:Date.now(),date:d,start:s,end:e,task:t||'—'});
+  save();renderAll();
+  document.getElementById('f-start').value='';
+  document.getElementById('f-end').value='';
+  document.getElementById('f-task').value='';
+}
+
+function deleteEntry(id){
+  if(confirm('Supprimer cette entrée ?')){entries=entries.filter(e=>e.id!==id);save();renderAll()}
+}
+
+function renderSaisie(){
+  const d=document.getElementById('f-date').value;
+  const dayE=entries.filter(e=>e.date===d);
+  let tot=0;dayE.forEach(e=>tot+=toMin(e.end)-toMin(e.start));
+  const taux=getTaux('w');
+  const brut=durH(tot)*taux,net=brut*0.72;
+  document.getElementById('s-today-h').textContent=minStr(tot);
+  document.getElementById('s-today-brut').textContent=money(brut);
+  document.getElementById('s-today-net').textContent=money(net);
+  document.getElementById('s-today-count').textContent=dayE.length;
+  const lbl=d===today()?'Aujourd\'hui':'Le '+fmtDate(d);
+  document.getElementById('s-day-label').textContent=lbl;
+  const list=document.getElementById('entry-list');
+  if(!dayE.length){list.innerHTML='<div class="empty-state">Aucune entrée pour cette date</div>';return}
+  list.innerHTML=dayE.sort((a,b)=>a.start.localeCompare(b.start)).map(e=>{
+    const dur=toMin(e.end)-toMin(e.start);
+    return`<div class="entry-item">
+      <div class="entry-left">
+        <div class="entry-time">${e.start} → ${e.end}</div>
+        <div class="entry-task">${e.task}</div>
+      </div>
+      <div class="entry-dur">${minStr(dur)}</div>
+      <button class="entry-del" onclick="deleteEntry(${e.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function getWeekStart(dateStr){
+  const d=new Date(dateStr+'T12:00:00');
+  const day=d.getDay();
+  const diff=day===0?-6:1-day;
+  const m=new Date(d);m.setDate(d.getDate()+diff);
+  return m.toISOString().slice(0,10);
+}
+
+function renderWeeks(){
+  const taux=getTaux('w');
+  if(!entries.length){document.getElementById('weeks-list').innerHTML='<div class="empty-state">Aucune entrée enregistrée</div>';return}
+  const byWeek={};
+  entries.forEach(e=>{
+    const wk=getWeekStart(e.date);
+    if(!byWeek[wk])byWeek[wk]={};
+    byWeek[wk][e.date]=(byWeek[wk][e.date]||0)+toMin(e.end)-toMin(e.start);
+  });
+  const wks=Object.keys(byWeek).sort().reverse();
+  // Group by month
+  const byMonth={};
+  wks.forEach(wk=>{
+    const mo=wk.slice(0,7);
+    if(!byMonth[mo])byMonth[mo]=[];
+    byMonth[mo].push(wk);
+  });
+  let html='';
+  Object.entries(byMonth).sort((a,b)=>b[0].localeCompare(a[0])).forEach(([mo,weeks])=>{
+    const [y,m]=mo.split('-');
+    html+=`<div class="month-header">${monthNames[parseInt(m)-1]} ${y}</div>`;
+    weeks.forEach(wk=>{
+      const days=byWeek[wk];
+      let tot=Object.values(days).reduce((a,b)=>a+b,0);
+      const brut=durH(tot)*taux,net=brut*0.72;
+      const monD=new Date(wk+'T12:00:00');
+      const venD=new Date(monD);venD.setDate(monD.getDate()+6);
+      const fmt=d=>`${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`;
+      const dayRows=Object.entries(days).sort().map(([dt,min])=>{
+        const dn=new Date(dt+'T12:00:00');
+        return`<div class="day-row-item">
+          <span class="day-name-col">${dayNames[dn.getDay()]} ${fmtDate(dt)}</span>
+          <span class="day-hrs-col">${minStr(min)}</span>
+          <span class="day-money-col">${money(durH(min)*taux)}</span>
+        </div>`;
+      }).join('');
+      html+=`<div class="week-block">
+        <div class="week-head" onclick="toggleW(this)">
+          <div class="week-head-left">
+            <div class="week-range">${fmt(monD)} – ${fmt(venD)}</div>
+            <div class="week-total">${minStr(tot)} travaillées</div>
+          </div>
+          <span class="week-net">${money(net)}</span>
+          <span class="week-chevron">▾</span>
+        </div>
+        <div class="week-body">
+          <div style="display:flex;justify-content:space-between;padding:8px 0 4px;font-size:9px;letter-spacing:.8px;text-transform:uppercase;color:var(--fg3)">
+            <span>Jour</span><span>Heures</span><span>Brut</span>
+          </div>
+          ${dayRows}
+          <div class="week-sum"><span style="color:var(--fg2)">Total semaine</span><span style="color:var(--fg2)">${minStr(tot)}</span><span style="color:var(--white)">${money(brut)} brut</span></div>
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('weeks-list').innerHTML=html;
+}
+
+function toggleW(el){
+  const b=el.nextElementSibling;
+  const c=el.querySelector('.week-chevron');
+  b.classList.toggle('open');
+  c.style.transform=b.classList.contains('open')?'rotate(180deg)':'rotate(0)';
+}
+
+function renderPaie(){
+  const taux=getTaux('p');
+  const startStr=document.getElementById('p-start').value;
+  if(!startStr)return;
+  const endD=new Date(startStr+'T12:00:00');endD.setDate(endD.getDate()+13);
+  const endStr=endD.toISOString().slice(0,10);
+  const pEntries=entries.filter(e=>e.date>=startStr&&e.date<=endStr);
+  const byDay={};
+  pEntries.forEach(e=>{byDay[e.date]=(byDay[e.date]||0)+toMin(e.end)-toMin(e.start)});
+  let tot=Object.values(byDay).reduce((a,b)=>a+b,0);
+  const brut=durH(tot)*taux;
+  const rpc=brut*0.0545;
+  const rqap=brut*0.00494;
+  const ae=brut*0.0166;
+  const impFed=brut*0.205*0.65;
+  const impProv=brut*0.14*0.65;
+  const totalDed=rpc+rqap+ae+impFed+impProv;
+  const net=brut-totalDed;
+  const dayRows=Object.entries(byDay).sort().map(([dt,min])=>
+    `<div class="pay-line"><span class="pay-line-label">${fmtDate(dt)}</span><span class="pay-line-val">${minStr(min)} = ${money(durH(min)*taux)}</span></div>`
+  ).join('')||`<div class="pay-line"><span class="pay-line-label" style="color:var(--fg3)">Aucune entrée dans cette période</span></div>`;
+
+  document.getElementById('paie-content').innerHTML=`
+    <div class="pay-box">
+      <div class="pay-box-title">Période : ${fmtDate(startStr)} au ${fmtDate(endStr)}</div>
+      ${dayRows}
+      <div class="pay-total-line"><span style="font-size:13px;color:var(--fg2)">Total heures</span><span style="font-size:16px">${minStr(tot)}</span></div>
+    </div>
+    <div class="pay-box">
+      <div class="pay-box-title">Calcul de la paie</div>
+      <div class="pay-line"><span class="pay-line-label">Salaire brut (${durH(tot).toFixed(2)}h × ${taux}$/h)</span><span class="pay-line-val">${money(brut)}</span></div>
+      <div class="pay-line ded"><span class="pay-line-label">− RPC (5,45 %)</span><span class="pay-line-val">−${money(rpc)}</span></div>
+      <div class="pay-line ded"><span class="pay-line-label">− RQAP (0,494 %)</span><span class="pay-line-val">−${money(rqap)}</span></div>
+      <div class="pay-line ded"><span class="pay-line-label">− Ass.-emploi (1,66 %)</span><span class="pay-line-val">−${money(ae)}</span></div>
+      <div class="pay-line ded"><span class="pay-line-label">− Impôt fédéral (estimé)</span><span class="pay-line-val">−${money(impFed)}</span></div>
+      <div class="pay-line ded"><span class="pay-line-label">− Impôt provincial (estimé)</span><span class="pay-line-val">−${money(impProv)}</span></div>
+      <div class="pay-total-line"><span style="font-size:13px;color:var(--fg2)">Net estimé</span><span class="pay-total-net">${money(net)}</span></div>
+    </div>
+    <div class="note">* L'impôt est une estimation basée sur un taux moyen. Le montant exact dépend de ta situation fiscale (crédits, REER, etc.).</div>
+  `;
+}
+
+function switchTab(id){
+  ['saisie','semaines','paie'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===id?'block':'none';
+    document.querySelectorAll('.nav-btn')[['saisie','semaines','paie'].indexOf(t)].classList.toggle('active',t===id);
+  });
+  if(id==='semaines')renderWeeks();
+  if(id==='paie')renderPaie();
+}
+
+function renderAll(){renderSaisie();if(document.getElementById('tab-semaines').style.display!=='none')renderWeeks();if(document.getElementById('tab-paie').style.display!=='none')renderPaie()}
+
+// Sync date input triggers re-render
+document.getElementById('f-date').addEventListener('change',renderSaisie);
+
+// Service worker
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js')}
+
+renderAll();
+</script>
+</body>
+</html>
